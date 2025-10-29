@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chinese New Year 2026 — Zodiac Sequence</title>
+  <meta name="description" content="Animated sequence of the 12 Chinese zodiacs, with a riddle and a final reveal: 2026 — Year of the Horse." />
+  <style>
+    :root{
+      --bg1:#4a000a; --bg2:#150006; --gold:#f6d36a; --gold2:#ffec9f; --text:#fff8e7; --muted:#ffd9a0;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 800px at 80% -10%, #ff143333, transparent 60%),
+        radial-gradient(1200px 800px at 10% 110%, #8a001633, transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+    .wrap{
+      position:relative; min-height:100%;
+      display:grid; grid-template-rows:auto 1fr auto;
+      align-items:center; justify-items:center; padding:24px;
+    }
+
+    
+    .heading{
+      text-align:center; letter-spacing:.5px; text-transform:uppercase; font-weight:700;
+      font-size:clamp(12px,1.8vw,18px); color:var(--gold2);
+      padding:6px 12px; border:1px solid var(--gold2); border-radius:999px;
+      background: linear-gradient(90deg, #b30 0%, #d11 50%, #b30 100%);
+      box-shadow: 0 0 0 2px #0004 inset, 0 8px 24px #0008;
+    }
+
+    .stage{
+      position:relative; width:min(92vw, 780px); aspect-ratio:16/9; border-radius:24px; overflow:hidden;
+      border:1px solid #ffffff1a;
+      background:
+        radial-gradient(800px 500px at 50% -10%, #ffd59717, transparent 70%),
+        linear-gradient(180deg, #8a0014, #2a0008 56%, #160004);
+      box-shadow: 0 40px 60px #000a, 0 0 0 2px #0006 inset, 0 0 0 1px #ffffff12 inset, 0 0 80px 20px #ff1a1a11 inset;
+      display:grid; place-items:center; padding:clamp(8px,2vw,18px);
+    }
+    .stage::before{
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background:
+        linear-gradient(45deg, transparent 47%, #ffd27a15 48%, #ffd27a15 52%, transparent 53%),
+        linear-gradient(-45deg, transparent 47%, #ffd27a15 48%, #ffd27a15 52%, transparent 53%);
+      background-size: 30px 30px;
+    }
+
+    /* Controls (sound) */
+    .controls{
+      position:absolute; top:10px; right:10px; z-index:20; display:flex; gap:8px;
+    }
+    .btn{
+      display:inline-block; padding:8px 12px; font-weight:800; letter-spacing:.3px;
+      color:#3b0505; background: linear-gradient(180deg, #ffd66b, #ffbf3d);
+      border:1px solid #f2b53c; border-radius:999px; cursor:pointer; user-select:none;
+      box-shadow: 0 3px 0 #c98b21, 0 6px 12px #0007; transition: transform .08s ease;
+      font-size:12px;
+    }
+    .btn:active{ transform: translateY(1px) }
+
+    /* Background FX layers (behind content) */
+    #dragonLayer, #fireLayer, #embers{ position:absolute; inset:0; pointer-events:none; z-index:2; }
+    #embers{ mix-blend-mode:screen; opacity:.35; }
+
+    /* Zodiac area */
+    .zodiac{
+      position:relative; display:grid; gap:clamp(8px,2.2vw,14px); place-items:center; text-align:center; transform-style:preserve-3d; z-index:5;
+    }
+    .emoji{ font-size:clamp(64px,18vw,180px); line-height:1; filter:drop-shadow(0 14px 22px #0008); will-change:transform,opacity; }
+    .label{ font-size:clamp(18px,3.2vw,28px); font-weight:700; letter-spacing:.6px; text-shadow:0 2px 0 #0008, 0 0 24px #ffea; color:#ffefc9 }
+
+    .progress{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:clamp(8px,1.5vw,14px) }
+    .dot{ width:12px; height:12px; border-radius:50%; background:#ffffff22; outline:1px solid #ffffff24; box-shadow:0 0 0 1px #000 inset; transition:transform .3s, background .3s, box-shadow .3s }
+    .dot.active{ background: radial-gradient(circle at 30% 30%, #fff 0 30%, var(--gold) 31% 100%); box-shadow:0 0 12px 2px #ffeb99aa, 0 0 0 1px #000 inset; transform:scale(1.2) }
+
+    /* Riddle overlay */
+    .overlay{ position:absolute; inset:0; display:none; place-items:center; background:linear-gradient(180deg, #0008, #0006); z-index:9; }
+    .overlay.show{ display:grid; animation:fadeIn .25s ease both; }
+    .riddle-card{
+      background:#2a0008cc; border:1px solid #ffd27a66; border-radius:16px;
+      padding:18px 20px; text-align:center; box-shadow: 0 20px 60px #000a, 0 0 0 2px #000 inset;
+    }
+    .riddle-q{ font-weight:900; color:#ffefc9; font-size:clamp(16px,3.2vw,26px); margin-bottom:.35em; }
+    .riddle-sub{ color:var(--muted); font-size:clamp(12px,2.2vw,16px); margin-bottom:.6em; }
+    .riddle-count{ font-size:clamp(34px,8vw,76px); font-weight:900; color:var(--gold2); text-shadow:0 3px 0 #0008, 0 0 22px #fff6; }
+
+    /* Final card */
+    .final{ position:absolute; inset:0; display:grid; place-items:center; text-align:center; background: radial-gradient(1200px 800px at 50% 100%, #9c000f55, transparent 60%); opacity:0; pointer-events:none; z-index:8; }
+    .final.show{ opacity:1; pointer-events:auto; transition:opacity .8s ease .2s; }
+    .final .year{ font-size:clamp(32px,6vw,72px); font-weight:900; color:#ffefc9; letter-spacing:1px; text-shadow:0 3px 0 #0008, 0 0 22px #fff6; margin-bottom:.15em; }
+    .final .horse{ font-size:clamp(100px,23vw,240px); filter:drop-shadow(0 18px 30px #000a); animation:gentle 4s ease-in-out infinite; }
+    .final .msg{ font-size:clamp(14px,2.2vw,20px); color:var(--muted); margin-top:.2rem; }
+    .btn.replay{ margin-top:14px }
+
+    /* Confetti on top of zodiacs, under overlay */
+    canvas#confetti{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.95; mix-blend-mode:screen; z-index:7 }
+
+    /* Fire/dragon sprites */
+    .dragon{ position:absolute; transform:translate(-50%,-50%); font-size:clamp(24px,5vw,38px); filter:drop-shadow(0 8px 14px #000c); }
+    .fire{ position:absolute; transform:translate(-50%,-50%); font-size:clamp(16px,4.3vw,26px); opacity:.95; animation:fireRise 900ms ease-out forwards; will-change:transform,opacity; }
+    @keyframes fireRise{ 0%{ transform:translate(-50%,-50%) scale(.7); opacity:0 } 40%{ opacity:1 } 100%{ transform:translate(-50%,-90%) scale(1.1) rotate(-6deg); opacity:0 } }
+
+    /* Motion */
+    @keyframes popIn{ 0%{opacity:0; transform: translateY(14px) scale(.8) rotateX(12deg)} 60%{opacity:1; transform: translateY(-4px) scale(1.05) rotateX(0)} 100%{opacity:1; transform: translateY(0) scale(1) rotateX(0)} }
+    @keyframes gentle{ 0%,100%{ transform: translateY(0) rotate(-2deg) } 50%{ transform: translateY(-6px) rotate(2deg) } }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    .enter{ animation: popIn .65s cubic-bezier(.2,.8,.2,1) both; }
+
+    @media (prefers-reduced-motion: reduce){
+      .enter, .final .horse{ animation:none !important }
+      #dragonLayer, #fireLayer, #embers, canvas#confetti{ display:none }
+    }
+
+    footer{ opacity:.9; font-size:12px; color:#ffefc9; text-align:center; margin-top:10px; }
+    a, a:visited{ color:#ffd87e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="heading">Chinese New Year • Zodiac Sequence</div>
+
+    <section class="stage" id="stage" aria-label="Chinese zodiac animation stage">
+      <!-- Small control -->
+      <div class="controls">
+        <button class="btn" id="soundToggle" aria-pressed="false" aria-label="Toggle sound">🔈 Sound</button>
+      </div>
+
+      <!-- Background FX (dragons, fire, embers) -->
+      <div id="embers" aria-hidden="true"></div>
+      <div id="dragonLayer" aria-hidden="true"></div>
+      <div id="fireLayer" aria-hidden="true"></div>
+
+      <!-- Confetti -->
+      <canvas id="confetti" aria-hidden="true"></canvas>
+
+      <!-- Main zodiac view -->
+      <div class="zodiac" id="zodiacWrap" aria-live="polite" aria-atomic="true">
+        <div id="emoji" class="emoji" role="img" aria-label="Rat">🐭</div>
+        <div id="label" class="label">Rat</div>
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <!-- Riddle overlay -->
+      <div id="riddle" class="overlay" aria-hidden="true">
+        <div class="riddle-card">
+          <div class="riddle-q">Guess the zodiac for this year!</div>
+          <div class="riddle-sub">The answer will reveal after the countdown:</div>
+          <div class="riddle-count" id="countdown">10</div>
+        </div>
+      </div>
+
+      <!-- Final (single horse; 2026 above) -->
+      <div id="final" class="final" aria-hidden="true">
+        <div>
+          <div class="year">2026</div>
+          <div class="horse" role="img" aria-label="Horse">🐴</div>
+          <div class="msg">Year of the Horse — Happy Chinese New Year! Wishing you strength, energy, and fresh beginnings.</div>
+          <button class="btn replay" id="replay" aria-label="Replay animation">↻ Replay</button>
+        </div>
+      </div>
+
+      <!-- Audio (you will add CNY2025.mp3) -->
+      <audio id="bgm" src="CNY2025.mp3" preload="auto" loop></audio>
+    </section>
+
+    <footer>Paste this as <strong>index.html</strong> in your GitHub repo. Upload <strong>CNY2025.mp3</strong> next to it. Open your GitHub Pages URL.</footer>
+  </div>
+
+<script>
+/* ======== Tunables ======== */
+const ITEM_DURATION_MS = 1000;
+const PAUSE_BETWEEN_MS = 250;
+const SHOW_FINAL_FIREWORKS_MS = 6000;
+
+const DRAGON_COUNT = 3;               // how many dragons
+const DRAGON_SPEEDS = [120, 90, 150]; // px/s per dragon
+const FIRE_EVERY_MS = 140;            // flame spawn rate
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ======== DOM ======== */
+const emojiEl = document.getElementById('emoji');
+const labelEl = document.getElementById('label');
+const progressEl = document.getElementById('progress');
+const finalEl = document.getElementById('final');
+const replayBtn = document.getElementById('replay');
+const confettiCanvas = document.getElementById('confetti');
+const riddleEl = document.getElementById('riddle');
+const countdownEl = document.getElementById('countdown');
+const zodiacWrap = document.getElementById('zodiacWrap');
+const dragonLayer = document.getElementById('dragonLayer');
+const fireLayer = document.getElementById('fireLayer');
+const embers = document.getElementById('embers');
+const stage = document.getElementById('stage');
+const soundToggle = document.getElementById('soundToggle');
+const bgm = document.getElementById('bgm');
+const ctx = confettiCanvas.getContext && confettiCanvas.getContext('2d');
+
+/* ======== Data ======== */
+const zodiacs = [
+  { name: 'Rat',    emoji: '🐭' },
+  { name: 'Ox',     emoji: '🐮' },
+  { name: 'Tiger',  emoji: '🐯' },
+  { name: 'Rabbit', emoji: '🐰' },
+  { name: 'Dragon', emoji: '🐲' },
+  { name: 'Snake',  emoji: '🐍' },
+  { name: 'Horse',  emoji: '🐴' },
+  { name: 'Goat',   emoji: '🐐' },
+  { name: 'Monkey', emoji: '🐵' },
+  { name: 'Rooster',emoji: '🐔' },
+  { name: 'Dog',    emoji: '🐶' },
+  { name: 'Pig',    emoji: '🐷' }
+];
+
+/* ======== Progress dots ======== */
+const dots = zodiacs.map((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot';
+  d.setAttribute('aria-label', `Step ${i+1}: ${zodiacs[i].name}`);
+  progressEl.appendChild(d);
+  return d;
+});
+
+function setStage(item, index){
+  emojiEl.textContent = item.emoji;
+  labelEl.textContent = item.name;
+  emojiEl.setAttribute('aria-label', item.name);
+  emojiEl.classList.remove('enter'); labelEl.classList.remove('enter');
+  void emojiEl.offsetWidth;
+  emojiEl.classList.add('enter'); labelEl.classList.add('enter');
+  dots.forEach((d,i)=> d.classList.toggle('active', i === index));
+}
+
+/* ======== Confetti ======== */
+function sizeCanvas(){
+  if(!ctx) return;
+  const r = confettiCanvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  confettiCanvas.width = Math.max(1, Math.round(r.width * dpr));
+  confettiCanvas.height = Math.max(1, Math.round(r.height * dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', sizeCanvas, {passive:true});
+
+function runConfetti(ms){
+  if (!ctx || prefersReducedMotion) return;
+  sizeCanvas();
+  const dpr = window.devicePixelRatio || 1;
+  const W = (confettiCanvas.width || 0) / dpr;
+  const H = (confettiCanvas.height || 0) / dpr;
+
+  const colors = ['#fff7cc','#ffe08a','#ffd166','#ff9f1c','#ff6b6b','#ffd27a','#ffec9f'];
+  const pieces = Array.from({length: 160}, ()=> ({
+    x: Math.random()*W, y: -20 - Math.random()*H*0.4,
+    w: 6 + Math.random()*6, h: 10 + Math.random()*12,
+    vy: 1 + Math.random()*2.4, vx: -1 + Math.random()*2,
+    rot: Math.random()*Math.PI*2, vr: -0.2 + Math.random()*0.4,
+    color: colors[Math.floor(Math.random()*colors.length)], swing: Math.random()*1.2, life: 0
+  }));
+
+  let start = performance.now();
+  function tick(t){
+    const elapsed = t - start;
+    ctx.clearRect(0,0,W,H);
+    for(const p of pieces){
+      p.life += 1; p.vx += Math.sin((p.life + p.swing)*0.05)*0.02;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if(p.y > H + 18){ p.y = -18; p.x = Math.random()*W; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.globalAlpha = 0.9;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    }
+    if (elapsed < ms){ requestAnimationFrame(tick); } else { ctx.clearRect(0,0,W,H); }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ======== Background embers (soft red particles) ======== */
+function startEmbers(){
+  const N = 40;
+  const nodes = [];
+  for(let i=0;i<N;i++){
+    const span = document.createElement('span');
+    const s = 6 + Math.random()*10;
+    span.style.position='absolute';
+    span.style.left = (Math.random()*100)+'%';
+    span.style.top  = (60 + Math.random()*40)+'%';
+    span.style.width = s+'px';
+    span.style.height = s+'px';
+    span.style.borderRadius='50%';
+    span.style.background='radial-gradient(circle, #ff3b3b 0%, #ff9a3b 50%, transparent 70%)';
+    span.style.filter='blur(1px)';
+    span.style.opacity='0.25';
+    embers.appendChild(span);
+    const speed = 8 + Math.random()*12;
+    nodes.push({el:span, y: parseFloat(span.style.top), speed});
+  }
+  function loop(){
+    nodes.forEach(n=>{
+      n.y -= n.speed/1000*16; // approx 60fps
+      if (n.y < -10) n.y = 110;
+      n.el.style.top = n.y + '%';
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ======== Dragons (multiple, anti-clockwise rectangle path) ======== */
+function getRectPathCCW(){
+  const pad = 12;
+  const r = stage.getBoundingClientRect();
+  const x0 = pad, y0 = pad;
+  const x1 = Math.max(pad+1, r.width - pad), y1 = Math.max(pad+1, r.height - pad);
+  const pts = [ {x:x1,y:y0}, {x:x0,y:y0}, {x:x0,y:y1}, {x:x1,y:y1}, {x:x1,y:y0} ];
+  const segs = []; let total = 0;
+  for (let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1]; const len = Math.hypot(b.x-a.x, b.y-a.y);
+    segs.push({a,b,len}); total+=len;
+  }
+  return {segs,total};
+}
+
+const dragons = [];
+let dragonRAF = 0;
+function setupDragons(){
+  dragonLayer.innerHTML = '';
+  dragons.length = 0;
+  for(let i=0;i<DRAGON_COUNT;i++){
+    const d = document.createElement('div');
+    d.className = 'dragon';
+    d.textContent = '🐲';
+    dragonLayer.appendChild(d);
+    dragons.push({
+      el: d,
+      speed: DRAGON_SPEEDS[i % DRAGON_SPEEDS.length],
+      dist: (i/DRAGON_COUNT) * 1000, // phase offset
+      lastFire: 0
+    });
+  }
+}
+function animateDragons(){
+  if (prefersReducedMotion) return;
+  let t0 = performance.now();
+  let path = getRectPathCCW();
+
+  function step(t){
+    const dt = (t - t0) / 1000; t0 = t;
+    dragons.forEach((dr,i)=>{
+      dr.dist += dr.speed * dt;
+      let d = path.total ? (dr.dist % path.total) : 0;
+
+      // segment
+      let acc=0, seg=path.segs[0];
+      for(const s of path.segs){ if(d <= acc + s.len){ seg=s; d -= acc; break; } acc += s.len; }
+      const f = seg.len ? Math.max(0, Math.min(1, d/seg.len)) : 0;
+      const x = seg.a.x + (seg.b.x - seg.a.x)*f;
+      const y = seg.a.y + (seg.b.y - seg.a.y)*f;
+      const angle = Math.atan2(seg.b.y - seg.a.y, seg.b.x - seg.a.x);
+
+      dr.el.style.left = x + 'px';
+      dr.el.style.top  = y + 'px';
+      dr.el.style.transform = `translate(-50%,-50%) rotate(${angle}rad)`;
+
+      // fire trail
+      if (t - dr.lastFire > FIRE_EVERY_MS){
+        dr.lastFire = t;
+        const flame = document.createElement('div');
+        flame.className = 'fire';
+        flame.textContent = '🔥';
+        flame.style.left = x + 'px';
+        flame.style.top  = y + 'px';
+        fireLayer.appendChild(flame);
+        setTimeout(()=> flame.remove(), 1000);
+      }
+    });
+    dragonRAF = requestAnimationFrame(step);
+  }
+  dragonRAF = requestAnimationFrame(step);
+
+  // Recompute on resize
+  window.addEventListener('resize', ()=>{ path = getRectPathCCW(); }, {passive:true});
+}
+
+/* ======== Riddle + Sequence ======== */
+let running = false;
+
+async function playSequence(){
+  if (running) return;
+  running = true;
+  finalEl.classList.remove('show');
+  finalEl.setAttribute('aria-hidden','true');
+  zodiacWrap.style.display = 'grid';
+
+  // show all 12
+  for (let i=0; i<zodiacs.length; i++){
+    setStage(zodiacs[i], i);
+    await new Promise(r => setTimeout(r, ITEM_DURATION_MS));
+    if (i < zodiacs.length - 1) await new Promise(r => setTimeout(r, PAUSE_BETWEEN_MS));
+  }
+
+  // riddle -> 10s countdown -> reveal
+  showRiddleThenFinal();
+
+  running = false;
+}
+
+function showRiddleThenFinal(){
+  let t = 10;
+  riddleEl.classList.add('show');
+  riddleEl.setAttribute('aria-hidden','false');
+  countdownEl.textContent = t;
+
+  const timer = setInterval(()=>{
+    t--; countdownEl.textContent = t;
+    if (t <= 0){
+      clearInterval(timer);
+      riddleEl.classList.remove('show');
+      riddleEl.setAttribute('aria-hidden','true');
+      revealFinal();
+    }
+  }, 1000);
+}
+
+function revealFinal(){
+  // hide zodiac so only ONE horse remains
+  zodiacWrap.style.display = 'none';
+  finalEl.classList.add('show');
+  finalEl.setAttribute('aria-hidden','false');
+  runConfetti(SHOW_FINAL_FIREWORKS_MS);
+}
+
+/* ======== Audio ======== */
+let soundOn = false;
+function startBgm(){
+  if (!bgm) return;
+  bgm.volume = 0.7;
+  bgm.play().then(()=>{}).catch(()=>{ /* will start after a click */ });
+}
+function stopBgm(){ if (bgm){ bgm.pause(); } }
+soundToggle.addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  soundToggle.setAttribute('aria-pressed', String(soundOn));
+  soundToggle.textContent = soundOn ? '🔊 Sound' : '🔈 Sound';
+  if (soundOn) startBgm(); else stopBgm();
+});
+
+/* ======== Kickoff ======== */
+window.addEventListener('load', () => {
+  sizeCanvas();
+  startEmbers();
+  setupDragons();
+  animateDragons();
+  playSequence(); // auto-run animation
+});
+replayBtn.addEventListener('click', playSequence);
+</script>
+</body>
+</html>
